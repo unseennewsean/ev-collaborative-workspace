@@ -73,7 +73,7 @@ Other providers (any OpenAI-compatible endpoint):
 | Provider | LLM_BASE_URL | LLM_MODEL example |
 |---|---|---|
 | Groq | https://api.groq.com/openai/v1 | llama-3.3-70b-versatile |
-| Google Gemini | https://generativelanguage.googleapis.com/v1beta/openai | gemini-2.5-flash |
+| Google Gemini | https://generativelanguage.googleapis.com/v1beta/openai | gemini-2.5-flash (add LLM_REASONING_EFFORT=none for faster replies) |
 | OpenAI | https://api.openai.com/v1 | gpt-4o-mini |
 | Anthropic Claude | https://api.anthropic.com/v1 | claude-haiku-4-5 |
 

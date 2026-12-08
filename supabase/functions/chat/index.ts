@@ -30,6 +30,10 @@ const corsHeaders = {
 const LLM_BASE_URL = (Deno.env.get('LLM_BASE_URL') || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
 const LLM_MODEL = Deno.env.get('LLM_MODEL') || 'llama-3.3-70b-versatile';
 const LLM_API_KEY = Deno.env.get('LLM_API_KEY') || '';
+// Reasoning models (Gemini 2.5+/3, o-series) spend part of max_tokens on thinking, so keep room for the answer.
+const LLM_MAX_TOKENS = Number(Deno.env.get('LLM_MAX_TOKENS') || 4096);
+// Optional: 'none' | 'low' | 'medium' | 'high' (Gemini maps this to its thinking level)
+const LLM_REASONING_EFFORT = Deno.env.get('LLM_REASONING_EFFORT') || '';
 const MAX_ROUNDS = 5;
 const MAX_ROWS_TO_LLM = 40;
 const MAX_ROWS_TO_CLIENT = 100;
@@ -343,13 +347,18 @@ export function validateSql(raw: string): string {
 // LLM (OpenAI-compatible chat completions: Groq, OpenAI, Gemini, Claude, Ollama...)
 // ---------------------------------------------------------------------
 // deno-lint-ignore no-explicit-any
-async function callLlm(messages: any[], toolChoice: 'auto' | 'required' = 'auto') {
+async function callLlm(messages: any[], toolChoice: 'auto' | 'required' = 'auto'): Promise<any> {
+  // deno-lint-ignore no-explicit-any
+  const payload: Record<string, any> = { model: LLM_MODEL, messages, tools: TOOLS, tool_choice: toolChoice, temperature: 0.1, max_tokens: LLM_MAX_TOKENS };
+  if (LLM_REASONING_EFFORT) payload.reasoning_effort = LLM_REASONING_EFFORT;
   const response = await fetch(`${LLM_BASE_URL}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${LLM_API_KEY}` },
-    body: JSON.stringify({ model: LLM_MODEL, messages, tools: TOOLS, tool_choice: toolChoice, temperature: 0.1, max_tokens: 1200 })
+    body: JSON.stringify(payload)
   });
   const text = await response.text();
+  // Some OpenAI-compatible providers do not accept tool_choice "required": fall back to "auto".
+  if (!response.ok && response.status === 400 && toolChoice === 'required') return callLlm(messages, 'auto');
   if (!response.ok) throw new Error(`LLM error ${response.status}: ${text.slice(0, 300)}`);
   const json = JSON.parse(text);
   return json.choices?.[0]?.message ?? { role: 'assistant', content: '' };
