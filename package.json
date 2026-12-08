@@ -1,0 +1,9 @@
+{
+  "name": "ev-collaborative-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "dependencies": { "@supabase/supabase-js": "^2.119.0" },
+  "devDependencies": { "vite": "^8.3.6" }
+}
