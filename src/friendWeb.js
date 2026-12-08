@@ -1,4 +1,5 @@
 import { explainSupabaseError } from './supabaseClient.js';
+import { renderChat } from './chatWeb.js';
 
 /* ---------------------------------------------------------------
  * Partner workspace: station operators manage stations, chargers,
@@ -87,7 +88,7 @@ export async function renderFriendWeb(root, context) {
   /* -------------------------------------------------------------
    * Layout
    * ----------------------------------------------------------- */
-  const NAV = [['dashboard', 'grid', 'ภาพรวม'], ['stations', 'partner', 'สถานีและหัวชาร์จ'], ['queue', 'list', 'คิวการจอง'], ['revenue', 'chart', 'รายได้']];
+  const NAV = [['dashboard', 'grid', 'ภาพรวม'], ['stations', 'partner', 'สถานีและหัวชาร์จ'], ['queue', 'list', 'คิวการจอง'], ['revenue', 'chart', 'รายได้'], ['assistant', 'spark', 'ผู้ช่วย AI']];
 
   const mount = () => {
     root.innerHTML = `<aside class="local-nav partner-nav" aria-label="เมนูผู้ดูแลสถานี">
@@ -108,7 +109,8 @@ export async function renderFriendWeb(root, context) {
     if (node) node.textContent = count ? String(count) : '';
   };
 
-  const pages = { dashboard, stations, queue, revenue };
+  const assistant = el => renderChat(el, context, { scope: 'partner' });
+  const pages = { dashboard, stations, queue, revenue, assistant };
 
   async function draw({ silent = false } = {}) {
     if (disposed) return;
@@ -621,7 +623,7 @@ export async function renderFriendWeb(root, context) {
     root,
     delay: 450,
     refresh: async () => { await draw({ silent: true }); await refreshPendingBadge(); },
-    isBusy: () => busy
+    isBusy: () => busy || page === 'assistant'
   });
 
   mount();

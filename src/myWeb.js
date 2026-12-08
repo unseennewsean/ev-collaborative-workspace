@@ -1,4 +1,5 @@
 import { explainSupabaseError } from './supabaseClient.js';
+import { renderChat } from './chatWeb.js';
 
 let activeTimer = null;
 
@@ -78,7 +79,7 @@ export async function renderMyWeb(root, context) {
   /* -------------------------------------------------------------
    * Layout + navigation
    * ----------------------------------------------------------- */
-  const NAV = [['overview', 'grid', 'ภาพรวม'], ['charge', 'bolt', 'ชาร์จรถ'], ['vehicles', 'car', 'รถของฉัน'], ['bookings', 'calendar', 'การจอง'], ['wallet', 'wallet', 'วอลเล็ต'], ['profile', 'user', 'โปรไฟล์']];
+  const NAV = [['overview', 'grid', 'ภาพรวม'], ['charge', 'bolt', 'ชาร์จรถ'], ['vehicles', 'car', 'รถของฉัน'], ['bookings', 'calendar', 'การจอง'], ['wallet', 'wallet', 'วอลเล็ต'], ['assistant', 'spark', 'ผู้ช่วย AI'], ['profile', 'user', 'โปรไฟล์']];
 
   const mount = () => {
     root.innerHTML = `<nav class="local-nav" aria-label="เมนูผู้ใช้งาน">
@@ -95,7 +96,8 @@ export async function renderMyWeb(root, context) {
     draw().catch(reportError);
   };
 
-  const pages = { overview, charge, vehicles, bookings, wallet, profile };
+  const assistant = el => renderChat(el, context, { scope: 'driver' });
+  const pages = { overview, charge, vehicles, bookings, wallet, assistant, profile };
 
   async function draw({ silent = false } = {}) {
     if (disposed) return;
@@ -642,7 +644,8 @@ export async function renderMyWeb(root, context) {
     root,
     delay: 450,
     refresh: () => draw({ silent: true }),
-    isBusy: () => editingId !== null || holdView
+    // The chat page keeps its conversation in the DOM, so realtime never redraws it.
+    isBusy: () => editingId !== null || holdView || tab === 'assistant'
   });
 
   mount();
