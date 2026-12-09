@@ -114,7 +114,7 @@ export async function renderChat(el, context, { scope = 'driver' } = {}) {
       return `<div class="chat-row bot"><div class="chat-avatar">${icon('spark', 16)}</div><div class="chat-bubble bot"><div class="typing" aria-label="กำลังประมวลผล"><i></i><i></i><i></i></div><span class="typing-text">กำลังค้นข้อมูลจากฐานข้อมูล</span></div></div>`;
     }
     const meta = [
-      message.method ? `<span class="chat-chip">${message.method === 'TEXT2SQL' ? 'Text-to-SQL' : message.method === 'TOOL' ? 'Tool calling' : esc(message.method)}</span>` : '',
+      (message.status === 'Success' && !(message.evidence && message.evidence.length)) ? '<span class="chat-chip">ความรู้ทั่วไป</span>' : message.method ? `<span class="chat-chip">${message.method === 'TEXT2SQL' ? 'Text-to-SQL' : message.method === 'TOOL' ? 'Tool calling' : esc(message.method)}</span>` : '',
       message.model ? `<span>${esc(message.model)}</span>` : '',
       message.at ? `<span>${esc(timeLabel(message.at))}</span>` : ''
     ].filter(Boolean).join('');
@@ -135,7 +135,7 @@ export async function renderChat(el, context, { scope = 'driver' } = {}) {
         <textarea name="question" id="chat-question" rows="1" maxlength="600" placeholder="พิมพ์คำถาม เช่น สถานีไหนรายได้สูงสุด" aria-label="คำถาม"></textarea>
         <button type="submit" class="btn primary" id="chat-send" aria-label="ส่งคำถาม">${icon('send', 17)}</button>
       </form>
-      <p class="chat-footnote">${icon('shield', 13)}คำตอบดึงจากข้อมูลจริงในระบบแบบอ่านอย่างเดียว พร้อมแสดง SQL และตารางผลลัพธ์เป็นหลักฐาน</p>
+      <p class="chat-footnote">${icon('shield', 13)}คำถามเกี่ยวกับข้อมูลในระบบตอบจากฐานข้อมูลจริงแบบอ่านอย่างเดียว พร้อมแสดง SQL และตารางเป็นหลักฐาน ส่วนคำถามทั่วไปตอบจากความรู้ของ AI</p>
     </section>`;
 
   const log = el.querySelector('#chat-log');
