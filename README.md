@@ -65,7 +65,7 @@ npx supabase link --project-ref sdrkcknvkkxvvtqrunay
 npx supabase secrets set LLM_API_KEY=your-key
 # optional, defaults to Groq llama-3.3-70b-versatile:
 npx supabase secrets set LLM_BASE_URL=https://api.groq.com/openai/v1 LLM_MODEL=llama-3.3-70b-versatile
-npx supabase functions deploy chat
+npx supabase functions deploy chat --no-verify-jwt
 ```
 
 Other providers (any OpenAI-compatible endpoint):

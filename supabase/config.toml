@@ -1,0 +1,5 @@
+# The chat function checks the signed-in user itself (sb.auth.getUser),
+# so the gateway's legacy JWT check is turned off. It rejects requests on
+# projects that use the new publishable / secret API keys.
+[functions.chat]
+verify_jwt = false
