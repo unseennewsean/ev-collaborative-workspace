@@ -16,8 +16,8 @@
 //
 // Secrets (set with `supabase secrets set ...`, never in the repo):
 //   LLM_API_KEY   required
-//   LLM_BASE_URL  OpenAI-compatible endpoint, default Groq
-//   LLM_MODEL     model name, default llama-3.3-70b-versatile
+//   LLM_BASE_URL  OpenAI-compatible endpoint, default Google Gemini
+//   LLM_MODEL     model name, default gemini-2.5-flash
 // =====================================================================
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
@@ -27,13 +27,13 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 
-const LLM_BASE_URL = (Deno.env.get('LLM_BASE_URL') || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
-const LLM_MODEL = Deno.env.get('LLM_MODEL') || 'llama-3.3-70b-versatile';
+const LLM_BASE_URL = (Deno.env.get('LLM_BASE_URL') || 'https://generativelanguage.googleapis.com/v1beta/openai').replace(/\/+$/, '');
+const LLM_MODEL = Deno.env.get('LLM_MODEL') || 'gemini-2.5-flash';
 const LLM_API_KEY = Deno.env.get('LLM_API_KEY') || '';
 // Reasoning models (Gemini 2.5+/3, o-series) spend part of max_tokens on thinking, so keep room for the answer.
 const LLM_MAX_TOKENS = Number(Deno.env.get('LLM_MAX_TOKENS') || 4096);
 // Optional: 'none' | 'low' | 'medium' | 'high' (Gemini maps this to its thinking level)
-const LLM_REASONING_EFFORT = Deno.env.get('LLM_REASONING_EFFORT') || '';
+const LLM_REASONING_EFFORT = Deno.env.get('LLM_REASONING_EFFORT') || 'none';
 const MAX_ROUNDS = 5;
 const MAX_ROWS_TO_LLM = 40;
 const MAX_ROWS_TO_CLIENT = 100;
@@ -450,10 +450,10 @@ Deno.serve(async (req) => {
           item.sql = result.sql;
           item.rows = result.rows.slice(0, MAX_ROWS_TO_CLIENT);
           item.row_count = result.rows.length;
-          messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify({ row_count: result.rows.length, rows: result.rows.slice(0, MAX_ROWS_TO_LLM) }) });
+          messages.push({ role: 'tool', tool_call_id: call.id, name, content: JSON.stringify({ row_count: result.rows.length, rows: result.rows.slice(0, MAX_ROWS_TO_LLM) }) });
         } catch (error) {
           item.error = error instanceof Error ? error.message : String(error);
-          messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify({ error: item.error }) });
+          messages.push({ role: 'tool', tool_call_id: call.id, name, content: JSON.stringify({ error: item.error }) });
         }
         evidence.push(item);
       }
